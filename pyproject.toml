@@ -1,0 +1,77 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fitprint"
+version = "0.1.0"
+description = "A tidy way to print any Python object within a token limit."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Tokenless" }]
+keywords = ["repr", "pretty-print", "tokens", "llm", "agents"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Debuggers",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/tokenlesss/fitprint"
+Issues = "https://github.com/tokenlesss/fitprint/issues"
+Changelog = "https://github.com/tokenlesss/fitprint/blob/main/CHANGELOG.md"
+
+[project.scripts]
+fitprint = "fitprint.__main__:main"
+
+[dependency-groups]
+dev = [
+  "pytest", "hypothesis", "mypy", "ruff",
+  "numpy", "pandas", "pydantic", "polars", "requests", "httpx", "mcp",
+  "pyarrow; python_version < '3.15'",
+]
+bench = ["tiktoken"]
+libraries = [
+  "aiohttp", "attrs", "beautifulsoup4", "botocore", "httpx", "lxml", "matplotlib", "networkx", "openpyxl", "requests", "sqlalchemy", "xarray",
+]
+agents = ["openai-agents", "langchain", "claude-agent-sdk", "fastmcp"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fitprint"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/examples", "/benchmarks", "/docs", "/README.md", "/AGENTS.md", "/CHANGELOG.md", "/LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "evals"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"evals/*" = ["E501"]
+# Shared with other packages: keep these two the same.
+"src/fitprint/_usage.py" = ["E501"]
+"tests/test_usage.py" = ["E501"]
+
+[tool.mypy]
+strict = true
+files = ["src"]

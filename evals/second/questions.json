@@ -1,0 +1,218 @@
+[
+ {
+  "id": "library-pair",
+  "data": "library",
+  "kind": "pair",
+  "favours": "cut+read",
+  "type": "number",
+  "question": "How many loans of member M-785 have not come back (no return date)?",
+  "answer": 2
+ },
+ {
+  "id": "library-join",
+  "data": "library",
+  "kind": "join",
+  "favours": "none",
+  "type": "text",
+  "question": "'The Paper Harbour' was lent only once. Which town is the member from who borrowed it?",
+  "answer": "Alvik"
+ },
+ {
+  "id": "library-compare",
+  "data": "library",
+  "kind": "compare",
+  "favours": "show+focus",
+  "type": "text",
+  "question": "Which book on shelf C has the most copies? Give its title.",
+  "answer": "The Distant Staircase"
+ },
+ {
+  "id": "library-anomaly",
+  "data": "library",
+  "kind": "anomaly",
+  "favours": "show+focus",
+  "type": "text",
+  "question": "One loan came back on a date before it went out. What is the code of that loan?",
+  "answer": "L-494"
+ },
+ {
+  "id": "machine-pair",
+  "data": "machine",
+  "kind": "pair",
+  "favours": "cut+read",
+  "type": "number",
+  "question": "How many parts are made of brass by Tessel?",
+  "answer": 5
+ },
+ {
+  "id": "machine-join",
+  "data": "machine",
+  "kind": "join",
+  "favours": "show+focus",
+  "type": "text",
+  "question": "Who is the maker of the part that directly holds part P-325?",
+  "answer": "Quill"
+ },
+ {
+  "id": "machine-compare",
+  "data": "machine",
+  "kind": "compare",
+  "favours": "cut+read",
+  "type": "text",
+  "question": "What is the code of the heaviest part made by Norvik?",
+  "answer": "P-227"
+ },
+ {
+  "id": "machine-anomaly",
+  "data": "machine",
+  "kind": "anomaly",
+  "favours": "none",
+  "type": "text",
+  "question": "One part has no maker given. What is the code of that part?",
+  "answer": "P-870"
+ },
+ {
+  "id": "weather-pair",
+  "data": "weather",
+  "kind": "pair",
+  "favours": "cut+read",
+  "type": "number",
+  "question": "How many readings have fog and an amber alert at the same time?",
+  "answer": 13
+ },
+ {
+  "id": "weather-join",
+  "data": "weather",
+  "kind": "join",
+  "favours": "none",
+  "type": "number",
+  "question": "What was the wind at Berg in the hour when the wind at Kolm was 32?",
+  "answer": 52
+ },
+ {
+  "id": "weather-compare",
+  "data": "weather",
+  "kind": "compare",
+  "favours": "none",
+  "type": "number",
+  "question": "In which hour was the wind at Tarn the strongest?",
+  "answer": 9
+ },
+ {
+  "id": "weather-anomaly",
+  "data": "weather",
+  "kind": "anomaly",
+  "favours": "show+focus",
+  "type": "number",
+  "question": "One temperature is clearly a mistake. In which hour is it?",
+  "answer": 13
+ },
+ {
+  "id": "handbook-pair",
+  "data": "handbook",
+  "kind": "pair",
+  "favours": "none",
+  "type": "number",
+  "question": "How many rules have records that are written down by the duty nurse?",
+  "answer": 17
+ },
+ {
+  "id": "handbook-join",
+  "data": "handbook",
+  "kind": "join",
+  "favours": "none",
+  "type": "number",
+  "question": "For how many days is the record under rule 2.5 kept, if you follow the rules it points to?",
+  "answer": 247
+ },
+ {
+  "id": "handbook-compare",
+  "data": "handbook",
+  "kind": "compare",
+  "favours": "cut+read",
+  "type": "text",
+  "question": "Which rule has the longest time for keeping a record? Give its number.",
+  "answer": "8.5"
+ },
+ {
+  "id": "handbook-anomaly",
+  "data": "handbook",
+  "kind": "anomaly",
+  "favours": "none",
+  "type": "text",
+  "question": "The rules in each part are numbered without gaps, except that one number is missing. Which rule number is missing?",
+  "answer": "4.6"
+ },
+ {
+  "id": "shipments-pair",
+  "data": "shipments",
+  "kind": "pair",
+  "favours": "cut+read",
+  "type": "number",
+  "question": "How many shipments with the carrier Kite are held?",
+  "answer": 7
+ },
+ {
+  "id": "shipments-join",
+  "data": "shipments",
+  "kind": "join",
+  "favours": "none",
+  "type": "text",
+  "question": "Which town did the shipment go to that replaced shipment SH-697?",
+  "answer": "Ostby"
+ },
+ {
+  "id": "shipments-compare",
+  "data": "shipments",
+  "kind": "compare",
+  "favours": "show+focus",
+  "type": "text",
+  "question": "What is the number of the heaviest shipment to Ostby?",
+  "answer": "SH-473"
+ },
+ {
+  "id": "shipments-anomaly",
+  "data": "shipments",
+  "kind": "anomaly",
+  "favours": "show+focus",
+  "type": "text",
+  "question": "One shipment has more boxes received than sent. What is its number?",
+  "answer": "SH-188"
+ },
+ {
+  "id": "devices-pair",
+  "data": "devices",
+  "kind": "pair",
+  "favours": "cut+read",
+  "type": "number",
+  "question": "How many devices of model T9 are asleep?",
+  "answer": 9
+ },
+ {
+  "id": "devices-join",
+  "data": "devices",
+  "kind": "join",
+  "favours": "none",
+  "type": "text",
+  "question": "lamp-812 reaches the network via a hub, which goes via a second hub. What is the firmware of the second hub?",
+  "answer": "6.2.0"
+ },
+ {
+  "id": "devices-compare",
+  "data": "devices",
+  "kind": "compare",
+  "favours": "cut+read",
+  "type": "text",
+  "question": "Which device in the attic has the lowest battery? Give its name.",
+  "answer": "camera-573"
+ },
+ {
+  "id": "devices-anomaly",
+  "data": "devices",
+  "kind": "anomaly",
+  "favours": "none",
+  "type": "text",
+  "question": "Every device's name starts with its kind, except for one. What is the name of that device?",
+  "answer": "valve-453"
+ }
+]

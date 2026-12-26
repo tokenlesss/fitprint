@@ -1,0 +1,337 @@
+[
+ {
+  "id": "tickets-01",
+  "data": "tickets",
+  "kind": "shape",
+  "favours": "show",
+  "type": "number",
+  "question": "How many tickets are in the response?",
+  "answer": 90
+ },
+ {
+  "id": "tickets-02",
+  "data": "tickets",
+  "kind": "shape",
+  "favours": "show",
+  "type": "number",
+  "question": "How many tickets have a 'merged_into' key?",
+  "answer": 4
+ },
+ {
+  "id": "tickets-03",
+  "data": "tickets",
+  "kind": "omitted",
+  "favours": "none",
+  "type": "text",
+  "question": "What is the status of the ticket with id 2835?",
+  "answer": "waiting"
+ },
+ {
+  "id": "tickets-04",
+  "data": "tickets",
+  "kind": "omitted",
+  "favours": "none",
+  "type": "text",
+  "question": "Which country is the customer of the ticket with id 8772 from?",
+  "answer": "France"
+ },
+ {
+  "id": "tickets-05",
+  "data": "tickets",
+  "kind": "omitted",
+  "favours": "none",
+  "type": "number",
+  "question": "Which ticket id was the ticket with id 3864 merged into?",
+  "answer": 9501
+ },
+ {
+  "id": "tickets-06",
+  "data": "tickets",
+  "kind": "whole",
+  "favours": "none",
+  "type": "number",
+  "question": "How many tickets have the priority 'urgent'?",
+  "answer": 26
+ },
+ {
+  "id": "tickets-07",
+  "data": "tickets",
+  "kind": "edge",
+  "favours": "show",
+  "type": "number",
+  "question": "What is the id of the last ticket in the list?",
+  "answer": 3406
+ },
+ {
+  "id": "tickets-08",
+  "data": "tickets",
+  "kind": "edge",
+  "favours": "cut",
+  "type": "text",
+  "question": "What is the last word of the first ticket's body?",
+  "answer": "wrong"
+ },
+ {
+  "id": "sales-09",
+  "data": "sales",
+  "kind": "shape",
+  "favours": "show",
+  "type": "number",
+  "question": "How many rows of data does the table have?",
+  "answer": 300
+ },
+ {
+  "id": "sales-10",
+  "data": "sales",
+  "kind": "shape",
+  "favours": "show",
+  "type": "number",
+  "question": "How many rows have no value for 'discount'?",
+  "answer": 73
+ },
+ {
+  "id": "sales-11",
+  "data": "sales",
+  "kind": "shape",
+  "favours": "none",
+  "type": "list",
+  "question": "What are the names of the table's columns?",
+  "answer": [
+   "code",
+   "day",
+   "region",
+   "product",
+   "units",
+   "discount"
+  ]
+ },
+ {
+  "id": "sales-12",
+  "data": "sales",
+  "kind": "omitted",
+  "favours": "none",
+  "type": "text",
+  "question": "Which region is the sale with code S-6515 in?",
+  "answer": "South"
+ },
+ {
+  "id": "sales-13",
+  "data": "sales",
+  "kind": "omitted",
+  "favours": "none",
+  "type": "number",
+  "question": "How many units did the sale with code S-2459 have?",
+  "answer": 1
+ },
+ {
+  "id": "sales-14",
+  "data": "sales",
+  "kind": "whole",
+  "favours": "none",
+  "type": "text",
+  "question": "What is the code of the sale with the most units?",
+  "answer": "S-3194"
+ },
+ {
+  "id": "sales-15",
+  "data": "sales",
+  "kind": "whole",
+  "favours": "none",
+  "type": "number",
+  "question": "How many sales are in the region 'West'?",
+  "answer": 77
+ },
+ {
+  "id": "sales-16",
+  "data": "sales",
+  "kind": "edge",
+  "favours": "show",
+  "type": "text",
+  "question": "What product is in the last row?",
+  "answer": "lamp"
+ },
+ {
+  "id": "sales-17",
+  "data": "sales",
+  "kind": "edge",
+  "favours": "cut",
+  "type": "number",
+  "question": "How many units did the sale with code S-6670 have?",
+  "answer": 38
+ },
+ {
+  "id": "log-18",
+  "data": "log",
+  "kind": "omitted",
+  "favours": "none",
+  "type": "text",
+  "question": "What error code does the ERROR line give?",
+  "answer": "E4417"
+ },
+ {
+  "id": "log-19",
+  "data": "log",
+  "kind": "omitted",
+  "favours": "none",
+  "type": "text",
+  "question": "At what time (HH:MM:SS) did job J-7734 finish?",
+  "answer": "03:02:35"
+ },
+ {
+  "id": "log-20",
+  "data": "log",
+  "kind": "whole",
+  "favours": "none",
+  "type": "number",
+  "question": "How many WARN lines are there?",
+  "answer": 29
+ },
+ {
+  "id": "log-21",
+  "data": "log",
+  "kind": "edge",
+  "favours": "show",
+  "type": "text",
+  "question": "What is the time (HH:MM:SS) on the last line?",
+  "answer": "03:06:39"
+ },
+ {
+  "id": "log-22",
+  "data": "log",
+  "kind": "edge",
+  "favours": "none",
+  "type": "text",
+  "question": "Which worker is on the first line? Answer in the form worker-N.",
+  "answer": "worker-1"
+ },
+ {
+  "id": "log-23",
+  "data": "log",
+  "kind": "edge",
+  "favours": "cut",
+  "type": "text",
+  "question": "Which worker is on the 9th line? Answer in the form worker-N.",
+  "answer": "worker-8"
+ },
+ {
+  "id": "metrics-24",
+  "data": "metrics",
+  "kind": "shape",
+  "favours": "show",
+  "type": "number",
+  "question": "How many services are there?",
+  "answer": 12
+ },
+ {
+  "id": "metrics-25",
+  "data": "metrics",
+  "kind": "shape",
+  "favours": "show",
+  "type": "number",
+  "question": "How many latency samples does 'cart' have?",
+  "answer": 200
+ },
+ {
+  "id": "metrics-26",
+  "data": "metrics",
+  "kind": "omitted",
+  "favours": "show",
+  "type": "text",
+  "question": "Which version is the service 'stock' on?",
+  "answer": "1.2.1"
+ },
+ {
+  "id": "metrics-27",
+  "data": "metrics",
+  "kind": "omitted",
+  "favours": "none",
+  "type": "number",
+  "question": "What is the latency_ms value of 'search' at index 137, counting from 0?",
+  "answer": 320
+ },
+ {
+  "id": "metrics-28",
+  "data": "metrics",
+  "kind": "whole",
+  "favours": "show",
+  "type": "text",
+  "question": "Which service is not healthy?",
+  "answer": "images"
+ },
+ {
+  "id": "metrics-29",
+  "data": "metrics",
+  "kind": "whole",
+  "favours": "none",
+  "type": "number",
+  "question": "What is the highest latency_ms value of 'auth'?",
+  "answer": 398
+ },
+ {
+  "id": "settings-30",
+  "data": "settings",
+  "kind": "control",
+  "favours": "none",
+  "type": "number",
+  "question": "What is the font size in the editor?",
+  "answer": 13
+ },
+ {
+  "id": "settings-31",
+  "data": "settings",
+  "kind": "control",
+  "favours": "none",
+  "type": "list",
+  "question": "Which plugins are listed?",
+  "answer": [
+   "git",
+   "spelling",
+   "outline"
+  ]
+ },
+ {
+  "id": "traceback-32",
+  "data": "traceback",
+  "kind": "shape",
+  "favours": "show",
+  "type": "number",
+  "question": "How many exceptions are linked in this chain, counting the last one?",
+  "answer": 3
+ },
+ {
+  "id": "traceback-33",
+  "data": "traceback",
+  "kind": "edge",
+  "favours": "none",
+  "type": "text",
+  "question": "What is the class name of the first exception, the root cause?",
+  "answer": "JSONDecodeError"
+ },
+ {
+  "id": "traceback-34",
+  "data": "traceback",
+  "kind": "edge",
+  "favours": "show",
+  "type": "text",
+  "question": "What is the message of the last exception raised?",
+  "answer": "nightly import stopped after 2 orders"
+ },
+ {
+  "id": "traceback-35",
+  "data": "traceback",
+  "kind": "omitted",
+  "favours": "show",
+  "type": "text",
+  "question": "Which function of the program itself, not of a library, called json.loads?",
+  "answer": "read_price"
+ },
+ {
+  "id": "traceback-36",
+  "data": "traceback",
+  "kind": "omitted",
+  "favours": "cut",
+  "type": "text",
+  "question": "In the json package's decoder.py, which method called raw_decode? Give its name only.",
+  "answer": "decode"
+ }
+]
