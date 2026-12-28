@@ -1,9 +1,10 @@
 import os
+import subprocess
 import sys
 
 import pytest
 
-from fitprint import estimate_tokens, show
+from fitprint import FocusError, estimate_tokens, show
 
 
 def catch(function):
@@ -128,3 +129,66 @@ def test_a_message_of_many_lines_is_shown_as_lines():
     out = show(ValueError("\n".join(f"line {i} INFO ok" for i in range(400))), 120)
     assert out.startswith("ValueError: str, 400 lines, no newline at the end\n  'line 0 INFO ok'\n")
     assert "\\n" not in out and '"' not in out
+
+
+def failed_command(**kwargs):
+    script = "import sys; print('step 1'); sys.exit('no such table: users')"
+    return catch(lambda: subprocess.run([sys.executable, "-c", script], check=True, **kwargs))
+
+
+@pytest.mark.parametrize("text", [True, False])
+def test_failed_command_says_what_it_wrote(text):
+    error = failed_command(capture_output=True, text=text)
+    out = show(error)
+    assert "stderr: 'no such table: users" in out and "stdout: 'step 1" in out
+    assert "no such table" in show(error, focus="stderr")
+    assert "step 1" in show(error, focus="output")
+    assert "stderr: 'no such table: users" in show(error, find="such table: users")
+
+
+def test_failed_command_without_captured_output():
+    error = failed_command(stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+    assert "stderr:" not in show(error)
+    with pytest.raises(FocusError):
+        show(error, focus="stderr")
+
+
+def test_output_of_a_failed_command_hides_the_password_of_an_address():
+    error = subprocess.CalledProcessError(1, "git", None, "at https://me:hunter2@example.com/x")
+    for budget in (30, 60, 200, 2000):
+        assert "hunter2" not in show(error, budget)
+    assert "hunter2" not in show(error, focus="stderr") + show(error, find="example")
+    assert "hunter2" in error.stderr
+
+
+def test_the_message_comes_before_the_frames_when_there_is_little_room():
+    error = catch(load)
+    out = show(error, 80)
+    assert "JSONDecodeError: Expecting property name" in out
+    assert "RuntimeError: config load failed" in out
+    assert "focus='chain'" in out and "focus" not in show(error, 80, hints=False)
+    command = subprocess.CalledProcessError(1, "make", None, "warning: old\n" * 500 + "No rule: x")
+    assert "No rule: x" in show(command, 60)
+    for budget in range(1, 200):
+        assert estimate_tokens(show(error, budget)) <= budget
+        assert estimate_tokens(show(command, budget)) <= budget
+
+
+def test_failed_response_shows_its_body():
+    requests = pytest.importorskip("requests")
+    response = requests.Response()
+    response.status_code, response.url = 422, "https://example.com/v1"
+    response.headers["content-type"] = "application/json"
+    response._content = b'{"error": {"field": "start"}}'
+    error = catch(response.raise_for_status)
+    assert "response.body: {error: {field: 'start'}}" in show(error)
+    assert show(error, focus="response.body.error") == "{field: 'start'}"
+    response._content, response._content_consumed = False, False
+    assert "response.body" not in show(error)  # Not read, and not read for this.
+
+
+def test_failed_httpx_response_shows_its_body():
+    httpx = pytest.importorskip("httpx")
+    request = httpx.Request("GET", "https://example.com/v1")
+    error = catch(httpx.Response(400, text="missing q", request=request).raise_for_status)
+    assert "response.body: 'missing q'" in show(error)

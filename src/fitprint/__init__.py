@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from ._tools import Results
 
 __all__ = ["FocusError", "Results", "estimate_tokens", "register", "show"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 def __getattr__(name: str) -> object:

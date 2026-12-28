@@ -68,6 +68,8 @@ If something wasn't searched, the first line says "at least" and `SEARCH LIMITED
 
 `show(error)` puts the root cause first and your own frames before library frames. It never reads local variables.
 
+An error of a failed command has `stderr` and `stdout` in its output, and a failed response of requests or httpx has `response.body`, when they were captured or read. Both work as a focus: `show(error, focus="stderr")`. In the output of a command, passwords in addresses and values written like `password='...'` are hidden; everything else is shown.
+
 ## Your own types
 
 Define `__agent_repr__`. Your library doesn't need to depend on fitprint:

@@ -218,9 +218,7 @@ def test_threads():
 
 
 def test_import_stays_light():
-    code = (
-        "import sys, fitprint; print('fitprint._tools' in sys.modules, 'inspect' in sys.modules)"
-    )
+    code = "import sys, fitprint; print('fitprint._tools' in sys.modules, 'inspect' in sys.modules)"
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.split() == ["False", "False"]
 

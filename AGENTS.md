@@ -5,7 +5,7 @@ A tidy way to print any Python object within a token limit: `from fitprint impor
 ## Use it when
 
 - You are about to print something whose size you don't know: an API response, parsed JSON, a query result, a DataFrame, a long log.
-- You caught an exception and want the cause without the whole traceback: `print(show(error))`.
+- You caught an exception and want the cause without the whole traceback: `print(show(error))`. For a failed `subprocess.run(..., check=True)` or web request it includes stderr or the body of the response.
 - You want a look at a JSON, JSON Lines, CSV or TSV file: `python -m fitprint FILE --budget 500`.
 
 ## Don't use it when

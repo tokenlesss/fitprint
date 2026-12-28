@@ -3,11 +3,18 @@
 Most need ``uv sync --group libraries``. Those that are not installed are skipped.
 """
 
+import argparse
 import ast
+import email
 import http.cookiejar
+import io
 import sqlite3
+import subprocess
+import tarfile
 import urllib.request
 import xml.etree.ElementTree as ET
+import zipfile
+from email.message import EmailMessage
 
 import pytest
 
@@ -387,3 +394,55 @@ def test_syntax_tree():
     assert text(tree, focus="body[1].decorator_list") == "[]"
     assert "body[2].name: 'g'" in text(tree, find="g")
     assert ast.unparse(tree) == ast.unparse(ast.parse(source))
+
+
+# --- The standard library ---
+
+
+def test_finished_command():
+    lines = "\n".join(map(str, range(3000)))
+    done = subprocess.CompletedProcess(["x", "--password", SECRET], 0, lines, b"careful\n")
+    out = text(done, 150)
+    assert SECRET not in out and "returncode: 0" in out and "stderr: 'careful\\n'" in out
+    assert "stdout: str, 3000 lines" in out
+    assert text(done, focus="stdout[0:3]").endswith("'0\\n1'")
+    assert "stdout" not in text(subprocess.CompletedProcess("x", 1))
+
+
+def test_argparse():
+    out = text(argparse.Namespace(rows=list(range(900)), api_key=SECRET), 100)
+    assert "rows: [0, 1, " in out and "api_key: <hidden>" in out
+
+
+def test_email():
+    message = EmailMessage()
+    message["Subject"], message["From"], message["X-Id"] = "Zürich", "a@example.com", "1"
+    message.set_content("Hello\n")
+    message.add_attachment(b"%PDF", maintype="application", subtype="pdf", filename="r.pdf")
+    before = message.as_bytes()
+    for mail in (message, email.message_from_bytes(before)):
+        out = text(mail)
+        assert "subject: 'Zürich'" in out and "body='Hello\\n'" in out
+        assert "filename='r.pdf'" in out and "1 other header not shown" in out
+        assert "b'%PDF'" in text(mail, focus="parts[1].body")
+    assert message.as_bytes() == before
+
+
+def test_archives():
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as archive:
+        for i in range(50):
+            archive.writestr(f"d/{i}.txt", "x" * i)
+        assert "files: list, 50 dicts as a table" in text(archive, 120)
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode="w") as archive:
+        archive.addfile(tarfile.TarInfo("a.txt"))
+        assert "name: 'a.txt'" in text(archive) and "not read" not in text(archive)
+
+
+def test_multiindex():
+    pd = pytest.importorskip("pandas")
+    columns = pd.MultiIndex.from_product([["sum", "mean"], ["price", "tax"]])
+    rows = pd.MultiIndex.from_product([["Oslo", "Rome"], range(20)])
+    out = text(pd.DataFrame(1.5, index=rows, columns=columns), 200)
+    assert "('sum', 'price') float64" in out and "('Oslo', 0): 1.5" in out

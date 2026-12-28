@@ -8,6 +8,7 @@ in the general way, except where that could give away a secret.
 
 from __future__ import annotations
 
+from ._errors import printed
 from ._secrets import HIDDEN, clean
 from ._shapes import (
     MISSING,
@@ -113,7 +114,7 @@ class _Shown:
 
     __slots__ = ("shape",)
 
-    def __init__(self, shape: Seq | Map) -> None:
+    def __init__(self, shape: Seq | Map | Text) -> None:
         self.shape = shape
 
 
@@ -535,8 +536,86 @@ def _openpyxl(obj: Any, kind: type, base: type) -> Shape:
     return None
 
 
+# --- The standard library ---------------------------------------------------------
+
+
+def _subprocess(obj: Any, kind: type, base: type) -> Shape:
+    if base.__name__ != "CompletedProcess" or kind.__repr__ is not base.__repr__:
+        return None
+    # As one text, so that the value after an argument such as '--password' is hidden.
+    fields: dict[str, Any] = {"args": _Shown(Text(safe_repr(obj.args)))}
+    fields["returncode"] = obj.returncode
+    for name in ("stderr", "stdout"):  # What went wrong first. None was not captured.
+        value = getattr(obj, name)
+        if value is not None:
+            fields[name] = printed(value)
+    return _record(type_name(kind), fields)
+
+
+def _argparse(obj: Any, kind: type, base: type) -> Shape:
+    if base.__name__ != "Namespace" or kind.__repr__ is not base.__repr__:
+        return None
+    return _record(type_name(kind), attributes(obj))
+
+
+def _email(obj: Any, kind: type, base: type) -> Shape:
+    """Who, when, what about, and the text. Other headers are counted: there can be dozens."""
+    if base.__name__ != "Message" or base.__module__ != "email.message":
+        return None
+    from email.header import decode_header, make_header
+
+    def plain(value: Any) -> str:
+        try:
+            return str(make_header(decode_header(str(value))))
+        except (LookupError, ValueError):
+            return str(value)
+
+    names = ("from", "to", "cc", "date", "subject")
+    fields: dict[str, Any] = {}
+    others = 0
+    for key, value in obj.items():
+        if key.lower() in names and key.lower() not in fields:
+            fields[key.lower()] = plain(value)
+        elif key.lower() not in ("content-type", "mime-version", "content-transfer-encoding"):
+            others += 1
+    fields = {name: fields[name] for name in names if name in fields}
+    fields["type"] = obj.get_content_type()
+    file = obj.get_filename()
+    if file:
+        fields["filename"] = file
+    if obj.is_multipart():
+        fields["parts"] = list(obj.get_payload())
+    else:
+        body = obj.get_payload(decode=True)
+        if isinstance(body, bytes) and obj.get_content_maintype() == "text":
+            body = body.decode(obj.get_content_charset() or "utf-8", "replace")
+        fields["body"] = body
+    note = f"{counted(others, 'other headers')} not shown" if others else ""
+    return _record(type_name(kind), fields, note)
+
+
+def _archive(obj: Any, kind: type, base: type) -> Shape:
+    """The files in a zip or tar archive, as far as its list was read."""
+    if base.__name__ == "ZipFile":
+        files = [{"name": f.filename, "size": f.file_size} for f in obj.filelist]
+        return _record(type_name(kind), {"filename": obj.filename, "files": files})
+    if base.__name__ == "TarFile":
+        fields: dict[str, Any] = {"filename": obj.name}
+        fields["files"] = [{"name": f.name, "size": f.size} for f in obj.members]
+        loaded = obj._loaded or obj.mode != "r"
+        return _record(
+            type_name(kind), fields, "" if loaded else "list of files not read to its end"
+        )
+    return None
+
+
 HANDLERS: dict[str, Callable[[Any, type, type], Shape]] = {
     "fitprint": _own,
+    "subprocess": _subprocess,
+    "argparse": _argparse,
+    "email": _email,
+    "zipfile": _archive,
+    "tarfile": _archive,
     "requests": _requests,
     "httpx": _httpx,
     "urllib": _urllib,

@@ -52,7 +52,7 @@ list, 5000 dicts as a table; rows 2500:2503 of 5000
   <1662 of 1666 matches omitted, repeat the find with focus='orders[14:5000]'>
 ```
 
-It has no dependencies, needs Python 3.10 or later, and is an alpha (0.1.0): the output and the API may still change. See the [changelog](https://github.com/tokenlesss/fitprint/blob/main/CHANGELOG.md).
+It has no dependencies, needs Python 3.10 or later, and is an alpha (0.2.0): the output and the API may still change. See the [changelog](https://github.com/tokenlesss/fitprint/blob/main/CHANGELOG.md).
 
 ## Logs
 
@@ -160,14 +160,14 @@ Limit the rows when you fetch them, as `fetchmany` does here: `show()` can't und
 
 ## What it handles
 
-Strings, logs, bytes, numbers, dicts, lists, tuples, sets, dataclasses, named tuples, enums, exceptions, dates, UUIDs, pydantic models, numpy arrays, pandas, polars and pyarrow tables, and responses from requests and httpx. Lists of similar dicts become a table. Text that holds JSON, such as the body of a response, is shown as what it holds when it doesn't fit: `body: JSON in str, 9690 chars: list, 200 dicts as a table`. Anything else is shown by its own `repr`, or by its attributes if it doesn't define one. For [your own types](https://github.com/tokenlesss/fitprint/blob/main/docs/guide.md#your-own-types), define `__agent_repr__` or use `register`.
+Strings, logs, bytes, numbers, dicts, lists, tuples, sets, dataclasses, named tuples, enums, exceptions, dates, UUIDs, pydantic models, numpy arrays, pandas, polars and pyarrow tables, responses from requests and httpx, finished commands, emails, and zip and tar archives. Lists of similar dicts become a table. Text that holds JSON, such as the body of a response, is shown as what it holds when it doesn't fit: `body: JSON in str, 9690 chars: list, 200 dicts as a table`. Anything else is shown by its own `repr`, or by its attributes if it doesn't define one. For [your own types](https://github.com/tokenlesss/fitprint/blob/main/docs/guide.md#your-own-types), define `__agent_repr__` or use `register`.
 
 - **It stays in budget**, as measured by the token counter in use. The default is an estimate; pass your model's counter for an exact budget: `show(obj, 1000, count=my_counter)`. [Details](https://github.com/tokenlesss/fitprint/blob/main/docs/guide.md#counting-tokens).
 - **It says what is missing.** Omitted counts are exact, or marked as unknown.
 - **It leaves your object alone.** Iterators aren't consumed, properties aren't called, nothing is changed.
 - **It doesn't raise because of the object.** A broken `__repr__` or a cycle is reported in the text.
 
-`show(error)` puts the root cause of an exception first, and your own frames before those of libraries.
+`show(error)` puts the root cause of an exception first, and your own frames before those of libraries. For a failed command or web request it also shows what the command wrote, or the body of the response.
 
 ## Command line
 
@@ -188,7 +188,7 @@ curl -s https://example.com/api | fitprint
   - Addresses in error messages, their notes and causes: the user and password, and query values with names such as `token` or `api_key`. The rest of a message is shown as it is.
   - The same names in a `repr` and in the source lines of a traceback, when written like `password='...'`.
 
-  Shown as they are: plain dicts and strings, also a dict of headers, a DataFrame, the body of a response, and a traceback you pass as text.
+  Shown as they are: plain dicts and strings, also a dict of headers, a DataFrame, the body of a response or an email, and a traceback you pass as text.
 - **It doesn't make data safe to read.** Text from outside can still contain a prompt injection, or something that looks like an omission marker.
 - **Tiny budgets.** Below roughly 100 tokens there may be room only for what is there, such as `<list, 5000 items omitted, focus='[0]' for one: dicts with id int, p str>`. Below roughly 30, even that may not fit, and with 1 or 2 tokens the result can be `...` or empty.
 - **An object's own `repr` runs.** If it's slow or does I/O (a lazy database query, for example), so does `show()`. Use `register` for such types.

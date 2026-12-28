@@ -209,6 +209,8 @@ class Search:
             found = _errors.find(error, name)
             for i, item in enumerate(found):
                 yield (f".{name}[{i}]", i, len(found), ""), item
+        for name, value in _errors.details(error).items():
+            yield (f".{name}", 0, 1, ""), value
         notes = _errors.notes(error)
         if notes:
             for i, note in enumerate(notes):

@@ -9,7 +9,7 @@ import os
 import sys
 
 from ._secrets import clean, scrub
-from ._shapes import Line, one_encoding, type_name
+from ._shapes import Line, describe, one_encoding, type_name
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -132,6 +132,40 @@ def notes(error: BaseException) -> Any:
     return _cleaned(found) if type(found) is list else None
 
 
+def details(error: BaseException) -> dict[str, Any]:
+    """What tells the reason, and is not in the message: what a failed command wrote, and the body
+    of a failed response. Only what is in memory already."""
+    kind = type(error)
+    libraries = {base.__module__.partition(".")[0] for base in kind.__mro__}
+    try:
+        if "subprocess" in libraries:
+            return {
+                name: printed(value)
+                for name in ("stderr", "stdout")
+                if (value := _get(error, name))
+            }
+        if libraries & {"requests", "httpx"}:
+            body = _get(describe(_get(error, "response")), "find")("body")
+            return {"response.body": body} if body and type(body) is not Line else {}
+    except Exception:  # Another version of the library, or no response.
+        pass
+    return {}
+
+
+def _get(obj: Any, name: str) -> Any:
+    return getattr(obj, name, None)
+
+
+def printed(value: Any) -> Any:
+    """What a command wrote, as text if it is text."""
+    if isinstance(value, bytes):
+        try:
+            value = value.decode()
+        except ValueError:
+            return value
+    return scrub(one_encoding(value)) if isinstance(value, str) else value
+
+
 def _cleaned(items: Any) -> Any:
     return type(items)(clean(item) if type(item) is str else item for item in items)
 
@@ -159,6 +193,13 @@ def find(error: BaseException, name: str) -> Any:
         return notes(error)
     if name == "args":
         return _cleaned(tuple(error.args))
+    if name in ("stderr", "stdout", "output"):
+        shown = details(error)
+        name = "stdout" if name == "output" else name
+        if name in shown:
+            return shown[name]
+    if name == "response" and "response.body" in details(error):
+        return getattr(error, name)
     if name in ("__cause__", "__context__"):
         return getattr(error, name, None)
     raise KeyError(name)

@@ -30,7 +30,7 @@ from ._tokens import estimate_tokens
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Iterator, Sequence
     from typing import Any, TypeVar
 
     from ._lines import Lines
@@ -111,6 +111,7 @@ class _Session:
         self.hooks: dict[tuple[int, int], tuple[Any, str | None]] = {}
         self.chains: dict[int, tuple[Any, list[_errors.Link]]] = {}
         self.messages: dict[int, tuple[BaseException, str]] = {}
+        self.details: dict[int, tuple[Any, dict[str, Any]]] = {}
         self.frames: dict[int, tuple[Any, list[_errors.Frame]]] = {}
         self.plains: dict[int, tuple[Any, str]] = {}
         self.logs: dict[tuple[int, int, int], tuple[str, Lines | None]] = {}
@@ -174,6 +175,12 @@ class _Session:
         known = self.messages.get(id(error))
         if known is None:
             known = self.messages[id(error)] = (error, _errors.message(error))
+        return known[1]
+
+    def details_of(self, error: BaseException) -> dict[str, Any]:
+        known = self.details.get(id(error))
+        if known is None:
+            known = self.details[id(error)] = (error, _errors.details(error))
         return known[1]
 
     def frames_of(self, error: BaseException) -> list[_errors.Frame]:
@@ -559,6 +566,14 @@ class _Attempt:
             self.cut[cuts:] = [path]
         return node if type(node) is str else " ".join(node)
 
+    def label(self, key: Any, path: str) -> str:
+        """The name of a column or a row. A short tuple, from a MultiIndex, is not cut."""
+        if type(key) is tuple and len(key) <= 5:
+            text = f"({', '.join(self.inline(part, path) for part in key)})"
+            if len(text) <= 60:
+                return text
+        return self.inline(key, path)
+
     def table(
         self, table: Table, path: str, depth: int, rows: Range | None, cols: Range | None
     ) -> Node:
@@ -578,7 +593,7 @@ class _Attempt:
         for j in range(first, shown):
             key, about = table.columns[j]
             plain = is_name(key) and len(key) <= 40
-            name = key if plain else self.inline(key, f"{path}{{{j}:{j + 1}}}")
+            name = key if plain else self.label(key, f"{path}{{{j}:{j + 1}}}")
             names.append(f"{name} {about}")
             self.spend(len(names[-1]))
         block = [header, f"  {table.unit}: {', '.join(names)}"]
@@ -614,7 +629,7 @@ class _Attempt:
                     self.compact = before
             line = ", ".join(cells)
             if table.label is not None:
-                line = f"{self.inline(table.label(i), f'{path}[{i}]')}: {line}"
+                line = f"{self.label(table.label(i), f'{path}[{i}]')}: {line}"
             more = table.extra(i) if table.extra else 0
             if more:
                 self.cut.append(f"{path}[{i}]")
@@ -685,6 +700,8 @@ class _Attempt:
         notes = _errors.notes(error)
         if notes:
             _add(block, "notes: ", self.value(notes, join(path, ".__notes__"), depth + 1))
+        for key, value in self.session.details_of(error).items():
+            _add(block, f"{key}: ", self.value(value, join(path, f".{key}"), depth + 1))
         self.trace(block, error, join(path, ".frames"), own)
         inside = _errors.members(error)
         if inside:
@@ -1151,8 +1168,63 @@ def _fit(
         if level < 1 or best is None or counter(best) <= counter(before):
             best = before
     assert best is not None
+    if isinstance(obj, BaseException) and rows is None:
+        # A message cut in the middle says less than the message without some frames.
+        chain = session.chain(obj)
+        said = [session.message(link.error) for link in (chain[0], chain[-1])]
+        said = [text for text in said if "\n" not in text and len(text) <= 300]
+        if not all(text in best for text in said):
+            for text in _small_error(session, obj, path):
+                if counter(text) <= budget:
+                    if all(part in text for part in said):
+                        return text, False
+                    break
     # Text of JSON can be longer than all that it holds.
     return best, bool(session.jsons) and best in session.whole
+
+
+def _small_error(session: _Session, error: Any, path: str) -> Iterator[str]:
+    """An exception in ever fewer words. The message is what a reader needs most."""
+    links = [error] if type(error) is _errors.Link else session.chain(error)
+    ends = links if len(links) == 1 else [links[0], links[-1]]
+
+    def cut(text: str, limit: float) -> str:
+        text = text.replace("\r", "\\r").replace("\n", "\\n")
+        return text if len(text) <= limit + 8 else f"{text[: int(limit)]}...+{len(text) - limit}"
+
+    def marker(what: str) -> str:
+        see = f", focus={join(path, '.chain' if len(links) > 1 else '.frames')!r}"
+        return f"<{what}more omitted{see if session.guide else ''}>"
+
+    def reason(error: BaseException, limit: int) -> Iterator[str]:
+        for key, value in session.details_of(error).items():
+            if key != "stdout":
+                # The end, because the last lines of an error output tend to say what is wrong.
+                text = value.strip() if type(value) is str else safe_repr(value)
+                gone = len(text) - limit
+                tail = f"<{gone} chars omitted> {text[gone:]}" if gone > 25 else text
+                yield f"  {key}: {cut(tail, INF)}"
+
+    def lines(kept: list[_errors.Link], limit: int, end: int, frame: bool) -> Iterator[str]:
+        for link in kept:
+            text = session.message(link.error)
+            name = type_name(type(link.error))
+            yield f"{name}: {cut(text, limit)}" if text else name
+            if end:
+                yield from reason(link.error, end)
+            frames = session.frames_of(link.error) if frame else []
+            if frames:
+                mine = [found for found in frames if not found.library]
+                yield f"  at {(mine or frames)[-1].text(min(limit, 80))}"
+        left = len(links) - len(kept)
+        what = f"{left} of {len(links)} exceptions and " if left else ""
+        yield marker(what)
+
+    for limit in (1000, 300, 120, 50, 20):
+        for end, frame in ((300, True), (100, True), (100, False), (40, False), (0, False)):
+            yield "\n".join(lines(ends, limit, end, frame))
+        if len(ends) > 1:
+            yield "\n".join(lines(ends[:1], limit, 0, False))
 
 
 def _smallest(
@@ -1197,6 +1269,10 @@ def _smallest(
                         for limit in reversed(NAMES)
                         if (what := keys_of(shape, 0, shape.total, limit))
                     ]
+        elif rows is None:
+            for text in _small_error(session, obj, path):
+                if counter(text) <= budget:
+                    return text
     except Exception:
         pass
     for text in (
